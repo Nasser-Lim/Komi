@@ -1,0 +1,11 @@
+komi
+komi.exe
+komi-debug
+tuner
+trainer
+build/
+*.o
+data/
+*.txt.gz
+komi-h64
+trainer64
