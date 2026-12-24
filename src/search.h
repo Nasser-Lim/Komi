@@ -17,6 +17,7 @@ struct SearchLimits {
     uint64_t nodes = 0;
     uint64_t softNodes = 0; // datagen: stop after iteration when exceeded
     bool infinite = false;
+    bool clock = false; // wtime or btime was given
 };
 
 struct StackEntry {
@@ -79,7 +80,8 @@ void init();
 void set_threads(int n);
 void clear();
 // Runs the search synchronously on the calling thread (helpers are spawned internally).
-SearchResult think(Position& pos, const SearchLimits& limits, bool printInfo);
+SearchResult think(Position& pos, const SearchLimits& limits, bool printInfo, bool resetStop = true);
+void reset_stop(); // the UCI thread calls this before it starts a search, so that a stop sent right after go is not lost
 void stop();
 extern std::atomic<bool> stopFlag;
 extern int moveOverhead;

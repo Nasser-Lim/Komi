@@ -806,12 +806,13 @@ void clear() {
 }
 
 void stop() { stopFlag = true; }
+void reset_stop() { stopFlag = false; }
 
-SearchResult think(Position& pos, const SearchLimits& lim, bool info) {
+SearchResult think(Position& pos, const SearchLimits& lim, bool info, bool resetStop) {
     startTime = Clock::now();
     limits = lim;
     printInfo = info;
-    stopFlag = false;
+    if (resetStop) stopFlag = false;
     TT.new_search();
 
     useTime = false;
@@ -820,7 +821,7 @@ SearchResult think(Position& pos, const SearchLimits& lim, bool info) {
     if (lim.movetime > 0) {
         useTime = true;
         softTime = hardTime = std::max<int64_t>(1, lim.movetime - moveOverhead);
-    } else if (myTime >= 0 && !lim.infinite) {
+    } else if ((lim.clock || myTime >= 0) && !lim.infinite) { // the clock can arrive as 0 or below
         useTime = true;
         int64_t avail = std::max<int64_t>(1, myTime - moveOverhead);
         int mtg = lim.movestogo > 0 ? std::min(lim.movestogo, 50) : 25;

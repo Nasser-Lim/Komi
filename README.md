@@ -10,8 +10,8 @@ The Windows and Linux builds are on the Releases page. They need a CPU with AVX2
 
 | File | System |
 | --- | --- |
-| `komi-1.0-windows-x64-avx2.exe` | Windows 64-bit |
-| `komi-1.0-linux-x64-avx2` | Linux 64-bit (static) |
+| `komi-1.0.1-windows-x64-avx2.exe` | Windows 64-bit |
+| `komi-1.0.1-linux-x64-avx2` | Linux 64-bit (static) |
 
 ## UCI options
 
@@ -33,9 +33,9 @@ Komi has no opening book, no pondering and no tablebase support.
 
 ## Training data
 
-The network was trained with the trainer in this repository (`tools/train_gpu.py`) on Komi's own self-play games only, 181 million positions. No Stockfish or Leela data, evaluations or weights were used.
+The network was trained from scratch with the trainer in this repository (`tools/train_gpu.py`) on 181 million positions from Komi's own self-play games. The positions are scored by Komi's own search and by the game results. No evaluations or weights from other engines were used to label the data or to start the network.
 
-The first self-play games were played with the handcrafted evaluation. Its weights were fitted with `tools/tuner.cpp` on the public zurichess `quiet-labeled.v7` set plus Komi self-play positions.
+About 11 million of these positions come from the first self-play games, which were played with the older handcrafted evaluation. Its weights were fitted with `tools/tuner.cpp` on the public zurichess `quiet-labeled.v7` set plus Komi self-play positions. The author of that set describes its positions as taken from zurichess self-play, and its game results as coming from Stockfish 7 games played from those positions ([source](https://talkchess.com/viewtopic.php?p=691051)). This is the only indirect link to another engine. Thanks to the zurichess author for publishing the set.
 
 ## Build
 
@@ -53,7 +53,7 @@ cmake -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release
 ```
 
-`komi bench` prints a node count that identifies the version, and the speed. Komi 1.0 gives 1132590 nodes.
+`komi bench` prints a node count that identifies the version, and the speed. Komi 1.0 and 1.0.1 give 1132590 nodes.
 
 The network file is `nets/r5-512m.bin`. `python tools/embed_net.py nets/r5-512m.bin src/net_default.h` writes it into the source.
 

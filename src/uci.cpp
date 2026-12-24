@@ -14,7 +14,7 @@
 #include "tt.h"
 
 #ifndef KC_VERSION
-#define KC_VERSION "1.0"
+#define KC_VERSION "1.0.1"
 #endif
 
 namespace {
@@ -49,8 +49,8 @@ void cmd_go(Position& pos, std::istringstream& is) {
     std::string token;
     int perftDepth = 0;
     while (is >> token) {
-        if (token == "wtime") is >> lim.wtime;
-        else if (token == "btime") is >> lim.btime;
+        if (token == "wtime") { is >> lim.wtime; lim.clock = true; }
+        else if (token == "btime") { is >> lim.btime; lim.clock = true; }
         else if (token == "winc") is >> lim.winc;
         else if (token == "binc") is >> lim.binc;
         else if (token == "movestogo") is >> lim.movestogo;
@@ -63,8 +63,9 @@ void cmd_go(Position& pos, std::istringstream& is) {
     if (perftDepth) { perft_divide(pos, perftDepth); return; }
     wait_search();
     Position copy = pos;
+    Search::reset_stop();
     searchThread = std::thread([copy, lim]() mutable {
-        SearchResult r = Search::think(copy, lim, true);
+        SearchResult r = Search::think(copy, lim, true, false);
         std::cout << "bestmove " << move_to_uci(r.best) << std::endl;
     });
 }
@@ -180,5 +181,6 @@ void uci_loop(int argc, char** argv) {
             bench(d);
         }
     }
+    Search::stop(); // end of input: the GUI is gone
     wait_search();
 }
